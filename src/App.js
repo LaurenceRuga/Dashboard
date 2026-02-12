@@ -1,35 +1,198 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
   const [academicLevel, setAcademicLevel] = useState("");
   const [department, setDepartment] = useState("");
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  
+  // Form data state
+  const [formData, setFormData] = useState({
+    firstName: "", middleName: "", lastName: "", suffix: "",
+    dob: "", gender: "", nationality: "", religion: "",
+    email: "", mobile: "", landline: "",
+    street: "", barangay: "", city: "", province: "", zipCode: "",
+    gsName: "", gsYear: "", gsAddress: "",
+    jhsName: "", jhsYear: "", jhsAddress: "",
+    shsName: "", shsYear: "", gradeAvg: "", shsAddress: "",
+    semester: "", campus: "", program: ""
+  });
+
+  // Check if form is valid
+  const [isFormValid, setIsFormValid] = useState(false);
+
+  useEffect(() => {
+    const requiredFields = [
+      'firstName', 'middleName', 'lastName', 'dob', 'gender', 'nationality', 
+      'religion', 'email', 'mobile', 'street', 'barangay', 'city', 'province', 
+      'zipCode', 'gsName', 'gsYear', 'gsAddress', 'jhsName', 'jhsYear', 
+      'jhsAddress', 'shsName', 'shsYear', 'gradeAvg', 'shsAddress', 'semester', 
+      'campus', 'program'
+    ];
+    
+    const allFieldsFilled = requiredFields.every(field => formData[field]?.trim() !== "");
+    const hasAcademicLevel = academicLevel !== "";
+    const hasDepartment = department !== "";
+    const noErrors = Object.keys(errors).length === 0;
+    
+    setIsFormValid(allFieldsFilled && hasAcademicLevel && hasDepartment && noErrors);
+  }, [formData, academicLevel, department, errors]);
+
+  const validateField = (name, value) => {
+    let error = "";
+    const trimmedValue = value.trim();
+    
+    switch(name) {
+      case 'email':
+        if (!trimmedValue) error = "This item requires input.";
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedValue)) 
+          error = "Please enter a valid email address.";
+        break;
+      case 'mobile':
+        if (!trimmedValue) error = "This item requires input.";
+        else if (!/^[0-9+\s\-()]+$/.test(trimmedValue)) 
+          error = "Numbers only. Special characters allowed: + - ( ) space";
+        else if (trimmedValue.replace(/[^0-9]/g, '').length < 10) 
+          error = "Please enter a valid phone number (at least 10 digits).";
+        break;
+      case 'landline':
+        if (trimmedValue && !/^[0-9+\s\-()]+$/.test(trimmedValue)) 
+          error = "Numbers only. Special characters allowed: + - ( ) space";
+        break;
+      case 'zipCode':
+        if (!trimmedValue) error = "This item requires input.";
+        else if (!/^[0-9]{4}$/.test(trimmedValue)) 
+          error = "Numbers only. Must be exactly 4 digits.";
+        break;
+      case 'gsYear':
+      case 'jhsYear':
+      case 'shsYear':
+        if (!trimmedValue) error = "This item requires input.";
+        else if (!/^[0-9]+$/.test(trimmedValue)) error = "Numbers only.";
+        else {
+          const year = parseInt(trimmedValue);
+          if (year < 1900 || year > 2026) error = "Year must be between 1900 and 2026.";
+        }
+        break;
+      case 'gradeAvg':
+        if (!trimmedValue) error = "This item requires input.";
+        else if (!/^[0-9.]+$/.test(trimmedValue)) error = "Numbers only (decimals allowed).";
+        else {
+          const grade = parseFloat(trimmedValue);
+          if (grade < 75 || grade > 100) error = "Grade must be between 75 and 100.";
+        }
+        break;
+      case 'firstName': case 'middleName': case 'lastName': case 'religion':
+      case 'street': case 'barangay': case 'city': case 'province':
+      case 'gsName': case 'gsAddress': case 'jhsName': case 'jhsAddress':
+      case 'shsName': case 'shsAddress': case 'dob': case 'gender': 
+      case 'nationality': case 'program':
+        if (!trimmedValue) error = "This item requires input.";
+        break;
+      default:
+        break;
+    }
+    return error;
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    
+    if (touched[name]) {
+      const error = validateField(name, value);
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        if (error) newErrors[name] = error;
+        else delete newErrors[name];
+        return newErrors;
+      });
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouched(prev => ({ ...prev, [name]: true }));
+    
+    const trimmedValue = value.trim();
+    if (trimmedValue !== value) {
+      setFormData(prev => ({ ...prev, [name]: trimmedValue }));
+    }
+    
+    const error = validateField(name, trimmedValue);
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      if (error) newErrors[name] = error;
+      else delete newErrors[name];
+      return newErrors;
+    });
+  };
+
+  const handleNumberInput = (e) => {
+    const { name, value } = e.target;
+    let filtered = value;
+    
+    if (['zipCode', 'gsYear', 'jhsYear', 'shsYear'].includes(name)) {
+      filtered = value.replace(/[^0-9]/g, '');
+    } else if (name === 'gradeAvg') {
+      filtered = value.replace(/[^0-9.]/g, '');
+      const parts = filtered.split('.');
+      filtered = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : filtered;
+    } else if (['mobile', 'landline'].includes(name)) {
+      filtered = value.replace(/[^0-9+\s\-()]/g, '');
+    }
+    
+    if (filtered !== value) {
+      e.target.value = filtered;
+    }
+    setFormData(prev => ({ ...prev, [name]: filtered }));
+    
+    if (touched[name]) {
+      const error = validateField(name, filtered);
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        if (error) newErrors[name] = error;
+        else delete newErrors[name];
+        return newErrors;
+      });
+    }
+  };
+
+  const handleRadioChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    setTouched(prev => ({ ...prev, [name]: true }));
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[name];
+      return newErrors;
+    });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    
+    if (!isFormValid) {
+      alert("⚠️ Please fill in all required fields correctly before submitting.");
+      return;
+    }
+    
     alert("✨ Registration submitted successfully! Your enrollment form has been received. 💕");
   };
 
   const undergraduatePrograms = {
     "College of Engineering and Architecture": [
-      "BS Architecture",
-      "BS Chemical Engineering",
-      "BS Civil Engineering",
-      "BS Computer Engineering",
-      "BS Electrical Engineering",
-      "BS Electronics Engineering",
-      "BS Industrial Engineering",
-      "BS Mechanical Engineering"
+      "BS Architecture", "BS Chemical Engineering", "BS Civil Engineering",
+      "BS Computer Engineering", "BS Electrical Engineering", "BS Electronics Engineering",
+      "BS Industrial Engineering", "BS Mechanical Engineering"
     ],
     "College of Computer Studies": [
-      "BS Computer Science",
-      "BS Data Science and Analytics",
-      "BS Entertainment and Multimedia Computing",
-      "BS Information Technology"
+      "BS Computer Science", "BS Data Science and Analytics",
+      "BS Entertainment and Multimedia Computing", "BS Information Technology"
     ],
     "College of Business Education": [
-      "BS Accountancy",
-      "BS Accounting Information System",
+      "BS Accountancy", "BS Accounting Information System",
       "BS Business Administration - Financial Management",
       "BS Business Administration - Human Resource Management",
       "BS Business Administration - Logistics and Supply Chain Management",
@@ -48,8 +211,7 @@ function App() {
       "Doctor of Philosophy in Computer Science"
     ],
     "Master's Degrees": [
-      "Master in Information Systems",
-      "Master in Information Technology",
+      "Master in Information Systems", "Master in Information Technology",
       "Master in Logistics and Supply Chain Management",
       "Master of Engineering with Specialization in Civil Engineering",
       "Master of Engineering with Specialization in Computer Engineering",
@@ -63,6 +225,47 @@ function App() {
 
   const programs = academicLevel === "undergraduate" ? undergraduatePrograms : graduatePrograms;
 
+  const FormField = ({ label, name, type = "text", placeholder, required = false, options, isNumber = false }) => (
+    <div className="form-group">
+      <label htmlFor={name}>{label} {required && '*'}</label>
+      {type === "select" ? (
+        <select
+          id={name}
+          name={name}
+          value={formData[name]}
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          className={errors[name] && touched[name] ? 'error' : ''}
+          required={required}
+        >
+          <option value="">{placeholder}</option>
+          {options?.map(opt => (
+            <option key={opt.value || opt} value={opt.value || opt}>
+              {opt.label || opt}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          type={type}
+          id={name}
+          name={name}
+          placeholder={placeholder}
+          value={formData[name]}
+          onChange={isNumber ? handleNumberInput : handleInputChange}
+          onBlur={handleBlur}
+          onKeyDown={type === "date" ? (e) => e.preventDefault() : undefined}
+          max={type === "date" ? new Date().toISOString().split('T')[0] : undefined}
+          className={errors[name] && touched[name] ? 'error' : ''}
+          required={required}
+        />
+      )}
+      {errors[name] && touched[name] && (
+        <span className="error-message">{errors[name]}</span>
+      )}
+    </div>
+  );
+
   return (
     <div className="container">
       <header className="header">
@@ -71,225 +274,86 @@ function App() {
       </header>
 
       <form onSubmit={handleSubmit}>
-        {/* Personal Information Section */}
         <fieldset>
           <legend>💝 Personal Information</legend>
-
           <div className="grid-4">
-            <div className="form-group">
-              <label htmlFor="firstName">First Name *</label>
-              <input type="text" id="firstName" placeholder="First Name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="middleName">Middle Name *</label>
-              <input type="text" id="middleName" placeholder="Middle Name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="lastName">Last Name *</label>
-              <input type="text" id="lastName" placeholder="Last Name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="suffix">Suffix</label>
-              <input type="text" id="suffix" placeholder="Jr., Sr., III" />
-            </div>
+            <FormField label="First Name" name="firstName" placeholder="First Name" required />
+            <FormField label="Middle Name" name="middleName" placeholder="Middle Name" required />
+            <FormField label="Last Name" name="lastName" placeholder="Last Name" required />
+            <FormField label="Suffix" name="suffix" placeholder="Jr., Sr., III" />
           </div>
-
           <div className="grid-3">
-            <div className="form-group">
-              <label htmlFor="dob">Date of Birth *</label>
-              <input 
-                type="date" 
-                id="dob" 
-                onKeyDown={(e) => e.preventDefault()} 
-                max={new Date().toISOString().split('T')[0]}
-                required 
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="gender">Gender *</label>
-              <select id="gender" required>
-                <option value="">Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="non-binary">Non-binary</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label htmlFor="nationality">Nationality *</label>
-              <select id="nationality" required>
-                <option value="">Select Nationality</option>
-                <option value="filipino">Filipino</option>
-                <option value="american">American</option>
-                <option value="chinese">Chinese</option>
-                <option value="japanese">Japanese</option>
-                <option value="korean">Korean</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
+            <FormField label="Date of Birth" name="dob" type="date" required />
+            <FormField label="Gender" name="gender" type="select" placeholder="Select Gender" required
+              options={[
+                { value: "male", label: "Male" },
+                { value: "female", label: "Female" },
+                { value: "non-binary", label: "Non-binary" }
+              ]} />
+            <FormField label="Nationality" name="nationality" type="select" placeholder="Select Nationality" required
+              options={["Filipino", "American", "Chinese", "Japanese", "Korean", "Other"]} />
           </div>
-
-          <div className="form-group">
-            <label htmlFor="religion">Religion *</label>
-            <input type="text" id="religion" placeholder="Religion" required />
-          </div>
+          <FormField label="Religion" name="religion" placeholder="Religion" required />
         </fieldset>
 
-        {/* Contact Details Section */}
         <fieldset>
           <legend>📧 Contact Details</legend>
-
           <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="email">Email Address *</label>
-              <input type="email" id="email" placeholder="student@example.com" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="mobile">Mobile Number *</label>
-              <input 
-                type="tel" 
-                id="mobile" 
-                placeholder="+63 912 345 6789" 
-                pattern="[+]?[0-9\s\-()]+"
-                title="Please enter a valid phone number"
-                required 
-              />
-            </div>
+            <FormField label="Email Address" name="email" type="email" placeholder="student@example.com" required />
+            <FormField label="Mobile Number" name="mobile" type="tel" placeholder="+63 912 345 6789" required isNumber />
           </div>
-
-          <div className="form-group">
-            <label htmlFor="landline">Landline</label>
-            <input 
-              type="tel" 
-              id="landline" 
-              placeholder="(02) 1234-5678"
-              pattern="[+]?[0-9\s\-()]+"
-              title="Please enter a valid phone number"
-            />
-          </div>
-
+          <FormField label="Landline" name="landline" type="tel" placeholder="(02) 1234-5678" isNumber />
           <h3>Complete Home Address</h3>
           <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="street">Street *</label>
-              <input type="text" id="street" placeholder="Street Address" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="barangay">Barangay *</label>
-              <input type="text" id="barangay" placeholder="Barangay" required />
-            </div>
+            <FormField label="Street" name="street" placeholder="Street Address" required />
+            <FormField label="Barangay" name="barangay" placeholder="Barangay" required />
           </div>
-
           <div className="grid-3">
-            <div className="form-group">
-              <label htmlFor="city">City *</label>
-              <input type="text" id="city" placeholder="City" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="province">Province *</label>
-              <input type="text" id="province" placeholder="Province" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="zipCode">Zip Code *</label>
-              <input 
-                type="text" 
-                id="zipCode" 
-                placeholder="1000" 
-                pattern="[0-9]{4}"
-                title="Please enter a 4-digit zip code"
-                maxLength="4"
-                required 
-              />
-            </div>
+            <FormField label="City" name="city" placeholder="City" required />
+            <FormField label="Province" name="province" placeholder="Province" required />
+            <FormField label="Zip Code" name="zipCode" placeholder="1000" required isNumber />
           </div>
         </fieldset>
 
-        {/* Academic History Section */}
         <fieldset>
           <legend>🎓 Academic History</legend>
-
           <h3>Grade School</h3>
           <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="gsName">School Name *</label>
-              <input type="text" id="gsName" placeholder="Grade School Name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="gsYear">Year Graduated *</label>
-              <input type="number" id="gsYear" min="1900" max="2026" placeholder="2018" required />
-            </div>
+            <FormField label="School Name" name="gsName" placeholder="Grade School Name" required />
+            <FormField label="Year Graduated" name="gsYear" type="number" placeholder="2018" required isNumber />
           </div>
-          <div className="form-group">
-            <label htmlFor="gsAddress">School Address *</label>
-            <input type="text" id="gsAddress" placeholder="Grade School Address" required />
-          </div>
+          <FormField label="School Address" name="gsAddress" placeholder="Grade School Address" required />
 
           <h3>Junior High School</h3>
           <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="jhsName">School Name *</label>
-              <input type="text" id="jhsName" placeholder="Junior High School Name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="jhsYear">Year Graduated *</label>
-              <input type="number" id="jhsYear" min="1900" max="2026" placeholder="2022" required />
-            </div>
+            <FormField label="School Name" name="jhsName" placeholder="Junior High School Name" required />
+            <FormField label="Year Graduated" name="jhsYear" type="number" placeholder="2022" required isNumber />
           </div>
-          <div className="form-group">
-            <label htmlFor="jhsAddress">School Address *</label>
-            <input type="text" id="jhsAddress" placeholder="Junior High School Address" required />
-          </div>
+          <FormField label="School Address" name="jhsAddress" placeholder="Junior High School Address" required />
 
           <h3>Senior High School</h3>
           <div className="grid-3">
-            <div className="form-group">
-              <label htmlFor="shsName">School Name *</label>
-              <input type="text" id="shsName" placeholder="Senior High School Name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="shsYear">Year Graduated *</label>
-              <input type="number" id="shsYear" min="1900" max="2026" placeholder="2024" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="gradeAvg">Grade Average *</label>
-              <input type="number" id="gradeAvg" step="0.01" min="75" max="100" placeholder="95.50" required />
-            </div>
+            <FormField label="School Name" name="shsName" placeholder="Senior High School Name" required />
+            <FormField label="Year Graduated" name="shsYear" type="number" placeholder="2024" required isNumber />
+            <FormField label="Grade Average" name="gradeAvg" type="number" placeholder="95.50" required isNumber />
           </div>
-          <div className="form-group">
-            <label htmlFor="shsAddress">School Address *</label>
-            <input type="text" id="shsAddress" placeholder="Senior High School Address" required />
-          </div>
+          <FormField label="School Address" name="shsAddress" placeholder="Senior High School Address" required />
         </fieldset>
 
-        {/* Enrollment Choices Section */}
         <fieldset>
           <legend>📚 Enrollment Choices</legend>
-
           <div className="form-group">
             <label>Academic Level *</label>
             <div className="radio-group">
               <label className="radio-label">
-                <input 
-                  type="radio" 
-                  name="level" 
-                  value="undergraduate"
-                  onChange={(e) => {
-                    setAcademicLevel(e.target.value);
-                    setDepartment("");
-                  }}
-                  required 
-                />
+                <input type="radio" name="level" value="undergraduate"
+                  onChange={(e) => { setAcademicLevel(e.target.value); setDepartment(""); }}
+                  required />
                 Undergraduate
               </label>
               <label className="radio-label">
-                <input 
-                  type="radio" 
-                  name="level" 
-                  value="graduate"
-                  onChange={(e) => {
-                    setAcademicLevel(e.target.value);
-                    setDepartment("");
-                  }}
-                />
+                <input type="radio" name="level" value="graduate"
+                  onChange={(e) => { setAcademicLevel(e.target.value); setDepartment(""); }} />
                 Graduate
               </label>
             </div>
@@ -300,15 +364,15 @@ function App() {
               <label>Semester *</label>
               <div className="radio-group">
                 <label className="radio-label">
-                  <input type="radio" name="semester" value="1st" required />
+                  <input type="radio" name="semester" value="1st" onChange={handleRadioChange} required />
                   1st Semester
                 </label>
                 <label className="radio-label">
-                  <input type="radio" name="semester" value="2nd" />
+                  <input type="radio" name="semester" value="2nd" onChange={handleRadioChange} />
                   2nd Semester
                 </label>
                 <label className="radio-label">
-                  <input type="radio" name="semester" value="summer" />
+                  <input type="radio" name="semester" value="summer" onChange={handleRadioChange} />
                   Summer
                 </label>
               </div>
@@ -318,11 +382,11 @@ function App() {
               <label>Campus *</label>
               <div className="radio-group">
                 <label className="radio-label">
-                  <input type="radio" name="campus" value="manila" required />
+                  <input type="radio" name="campus" value="manila" onChange={handleRadioChange} required />
                   Manila
                 </label>
                 <label className="radio-label">
-                  <input type="radio" name="campus" value="quezon-city" />
+                  <input type="radio" name="campus" value="quezon-city" onChange={handleRadioChange} />
                   Quezon City
                 </label>
               </div>
@@ -332,13 +396,9 @@ function App() {
           <div className="grid-2">
             <div className="form-group">
               <label htmlFor="department">College Department *</label>
-              <select 
-                id="department" 
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                required
-                disabled={!academicLevel}
-              >
+              <select id="department" value={department}
+                onChange={(e) => { setDepartment(e.target.value); setFormData(prev => ({ ...prev, program: "" })); }}
+                required disabled={!academicLevel}>
                 <option value="">Select Department</option>
                 {Object.keys(programs).map((dept) => (
                   <option key={dept} value={dept}>{dept}</option>
@@ -346,19 +406,14 @@ function App() {
               </select>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="program">Degree Program *</label>
-              <select id="program" required disabled={!department}>
-                <option value="">Select Program</option>
-                {department && programs[department]?.map((prog) => (
-                  <option key={prog} value={prog}>{prog}</option>
-                ))}
-              </select>
-            </div>
+            <FormField label="Degree Program" name="program" type="select" placeholder="Select Program" required
+              options={department && programs[department] ? programs[department] : []} />
           </div>
         </fieldset>
 
-        <button type="submit" className="submit-btn">💌 Submit Registration 💌</button>
+        <button type="submit" className="submit-btn" disabled={!isFormValid}>
+          💌 Submit Registration 💌
+        </button>
       </form>
     </div>
   );
