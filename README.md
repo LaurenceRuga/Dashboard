@@ -1,70 +1,170 @@
-# Getting Started with Create React App
+# 💕 ADEI University Digital Registrar - Enrollment Portal
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A comprehensive student enrollment registration form with a beautiful Valentine's Day theme, built with React.
 
-## Available Scripts
+## 🌟 Features
 
-In the project directory, you can run:
+### Complete Form Sections
 
-### `npm start`
+1. **💝 Personal Information**
+   - Name fields (First, Middle, Last, Suffix)
+   - Date of Birth (calendar picker with click-only interaction)
+   - Gender dropdown (Male, Female, Non-binary)
+   - Nationality dropdown
+   - Religion field
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+2. **📧 Contact Details**
+   - Email address validation
+   - Mobile number with pattern validation
+   - Landline (optional)
+   - Complete home address (Street, Barangay, City, Province, Zip Code)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+3. **🎓 Academic History**
+   - Grade School (Name, Year Graduated, Address)
+   - Junior High School (Name, Year Graduated, Address)
+   - Senior High School (Name, Year Graduated, Grade Average, Address)
+   - Year constraints (1900-2026)
 
-### `npm test`
+4. **📚 Enrollment Choices**
+   - Academic Level (Radio: Undergraduate/Graduate)
+   - Semester selection (Radio: 1st/2nd/Summer)
+   - Campus selection (Radio: Manila/Quezon City)
+   - Dynamic College Department dropdown
+   - Dynamic Degree Program dropdown based on academic level
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Input Types Used
+- `text` - Name fields, addresses, school names
+- `email` - Email validation
+- `tel` - Phone number fields with pattern validation
+- `date` - Date of birth with keyboard input disabled
+- `number` - Year graduated, grade average
+- `radio` - Academic level, semester, campus
+- `select` - Gender, nationality, department, program
 
-### `npm run build`
+### Degree Programs
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**Undergraduate Programs:**
+- College of Engineering and Architecture (8 programs)
+- College of Computer Studies (4 programs)
+- College of Business Education (6 programs)
+- College of Arts (2 programs)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+**Graduate Programs:**
+- Doctorate Degrees (3 programs)
+- Master's Degrees (10 programs)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🎨 Design Features
 
-### `npm run eject`
+### Valentine's Theme
+- Pink and red color palette (#ff6b9d, #d63447, #c06c84)
+- Gradient backgrounds
+- Heart emoji decorations
+- Animated heartbeat effect on title
+- Romantic, warm aesthetic
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### CSS Grid Layout
+- 4-column grid for name fields
+- 3-column grid for personal info
+- 2-column grid for contact details
+- Responsive design that adapts to mobile (single column)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Visual Feedback
+- Focus states with pink border and shadow
+- Smooth transitions and hover effects
+- Transform animations on input focus
+- Disabled state styling for dependent dropdowns
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Responsive Design
+- Desktop: Multi-column grid layouts
+- Tablet (≤768px): Single column layout
+- Mobile (≤480px): Optimized padding and spacing
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 🚀 Getting Started
 
-## Learn More
+### Installation
+```bash
+npm install
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Run Development Server
+```bash
+npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+The app will open at [http://localhost:3000](http://localhost:3000)
 
-### Code Splitting
+### Build for Production
+```bash
+npm run build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## 📋 Form Validation
 
-### Analyzing the Bundle Size
+- All required fields marked with asterisk (*)
+- Email format validation
+- Phone number pattern validation
+- Date constraints (max: today's date)
+- Zip code format (4 digits)
+- Year range validation (1900-2026)
+- Grade average range (75-100)
+- Dependent dropdowns (program based on department and level)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 🔧 Technical Implementation
 
-### Making a Progressive Web App
+### React Features
+- Functional components with hooks
+- State management with `useState`
+- Conditional rendering for dynamic dropdowns
+- Event handlers for form submission
+- Controlled components
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### Accessibility
+- Proper label associations with `htmlFor`
+- Semantic HTML structure
+- Form validation feedback
+- Keyboard navigation support
 
-### Advanced Configuration
+## 📦 Project Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```
+enrollment-ui-design/
+├── public/
+│   ├── index.html
+│   └── ...
+├── src/
+│   ├── App.js          # Main component with form logic
+│   ├── App.css         # Valentine's theme styling
+│   └── index.js        # React entry point
+├── package.json
+└── README.md
+```
 
-### Deployment
+## 🎯 Deliverables Met
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+✅ Input Variety: Uses 7 different input types (text, email, tel, date, number, radio, select)  
+✅ Visual Hierarchy: H1, H2, H3 headers distinguish sections  
+✅ Validation Button: Clear "Submit Registration" button with Valentine's styling  
+✅ Grid System: CSS Grid with responsive breakpoints  
+✅ Focus States: Pink outline and shadow on active inputs  
+✅ Date Constraints: Max date set to today, keyboard input disabled  
 
-### `npm run build` fails to minify
+## 📝 Git Commit History
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. `feat: initial html structure and fieldsets with comprehensive form fields`
+2. `style: implement css grid layout and focus states with Valentine's theme`
+3. `fix: add date constraints and final validation with form submission handler`
+
+## 💖 Design Philosophy
+
+The Valentine's theme was chosen to make the formal enrollment process feel more welcoming and less intimidating. The pink and red color scheme, combined with heart emojis and smooth animations, creates a warm, friendly atmosphere while maintaining professional functionality.
+
+## 🛠️ Technologies
+
+- React 19.2.4
+- CSS3 (Grid, Flexbox, Animations)
+- HTML5 Form Validation
+- Modern JavaScript (ES6+)
+
+---
+
+Made with 💕 for ADEI University
