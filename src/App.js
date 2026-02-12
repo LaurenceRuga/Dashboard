@@ -5,6 +5,11 @@ function App() {
   const [academicLevel, setAcademicLevel] = useState("");
   const [department, setDepartment] = useState("");
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("✨ Registration submitted successfully! Your enrollment form has been received. 💕");
+  };
+
   const undergraduatePrograms = {
     "College of Engineering and Architecture": [
       "BS Architecture",
@@ -65,7 +70,7 @@ function App() {
         <h2>Student Enrollment Registration Form</h2>
       </header>
 
-      <form>
+      <form onSubmit={handleSubmit}>
         {/* Personal Information Section */}
         <fieldset>
           <legend>💝 Personal Information</legend>
@@ -92,7 +97,13 @@ function App() {
           <div className="grid-3">
             <div className="form-group">
               <label htmlFor="dob">Date of Birth *</label>
-              <input type="date" id="dob" onKeyDown={(e) => e.preventDefault()} required />
+              <input 
+                type="date" 
+                id="dob" 
+                onKeyDown={(e) => e.preventDefault()} 
+                max={new Date().toISOString().split('T')[0]}
+                required 
+              />
             </div>
             <div className="form-group">
               <label htmlFor="gender">Gender *</label>
@@ -134,13 +145,26 @@ function App() {
             </div>
             <div className="form-group">
               <label htmlFor="mobile">Mobile Number *</label>
-              <input type="tel" id="mobile" placeholder="+63 912 345 6789" required />
+              <input 
+                type="tel" 
+                id="mobile" 
+                placeholder="+63 912 345 6789" 
+                pattern="[+]?[0-9\s\-()]+"
+                title="Please enter a valid phone number"
+                required 
+              />
             </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="landline">Landline</label>
-            <input type="tel" id="landline" placeholder="(02) 1234-5678" />
+            <input 
+              type="tel" 
+              id="landline" 
+              placeholder="(02) 1234-5678"
+              pattern="[+]?[0-9\s\-()]+"
+              title="Please enter a valid phone number"
+            />
           </div>
 
           <h3>Complete Home Address</h3>
@@ -166,7 +190,15 @@ function App() {
             </div>
             <div className="form-group">
               <label htmlFor="zipCode">Zip Code *</label>
-              <input type="text" id="zipCode" placeholder="1000" required />
+              <input 
+                type="text" 
+                id="zipCode" 
+                placeholder="1000" 
+                pattern="[0-9]{4}"
+                title="Please enter a 4-digit zip code"
+                maxLength="4"
+                required 
+              />
             </div>
           </div>
         </fieldset>
